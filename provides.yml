@@ -1,3 +1,4 @@
+icon: fa-info-circle
 client_tabs:
     munkireportinfo-tab:
         view: munkireportinfo_tab

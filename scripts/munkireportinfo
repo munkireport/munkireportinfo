@@ -7,10 +7,13 @@ import sys
 from datetime import datetime, timedelta, tzinfo
 import time
 
+sys.path.insert(0, '/usr/local/munki')
 sys.path.insert(0, '/usr/local/munkireport')
 
 from munkilib import FoundationPlist
-from Foundation import CFPreferencesCopyAppValue
+from Foundation import CFPreferencesCopyAppValue, CFPreferencesCopyKeyList, CFPreferencesAppValueIsForced
+from Foundation import kCFPreferencesAnyUser, kCFPreferencesAnyHost, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost
+from Foundation import NSDate
 
 def get_log(result, munkireport_log):
 
@@ -91,30 +94,57 @@ def get_log(result, munkireport_log):
     return result
 
 def get_receipt_info():
-    if os.path.isfile("/private/var/db/receipts/com.github.munkireport.plist"):
+    out = {'packageversion':'','packagefilename':''}
+    
+    try:
+        if os.path.isfile("/private/var/db/receipts/com.github.munkireport.plist"):
 
-        mr_receipt = FoundationPlist.readPlist("/private/var/db/receipts/com.github.munkireport.plist")
+            mr_receipt = FoundationPlist.readPlist("/private/var/db/receipts/com.github.munkireport.plist")
 
-        out = {'packageversion':'','installdate':'','packagefilename':''}
-
-        for receipt_entry in mr_receipt:
-            if receipt_entry == "PackageVersion":
-                out["packageversion"] = mr_receipt[receipt_entry]
-            elif receipt_entry == "InstallDate":
-                try:
-                    time_string = str(mr_receipt[receipt_entry]).strip()
-                    date_str, tz = time_string[:-5], time_string[-5:]
-                    dt_utc = datetime.strptime(date_str.strip(), "%Y-%m-%d %H:%M:%S")
-                    dt = dt_utc.replace(tzinfo=FixedOffset(tz))
-                    utc_naive = dt.replace(tzinfo=None) - dt.utcoffset()
-                    out["installdate"] = str(int((utc_naive - datetime(1970, 1, 1)).total_seconds()))
-                except:
-                    filetime = os.stat("/private/var/db/receipts/com.github.munkireport.plist")
-                    out["installdate"] = str(int(filetime.st_mtime))
-            elif receipt_entry == "PackageFileName":
-                out["packagefilename"] = mr_receipt[receipt_entry]
-    else:
-        out = {}
+            for receipt_entry in mr_receipt:
+                if receipt_entry == "PackageVersion":
+                    out["packageversion"] = mr_receipt[receipt_entry]
+                elif receipt_entry == "InstallDate":
+                    try:
+                        install_date = mr_receipt[receipt_entry]
+                        
+                        # Handle if it's already a date object (NSTaggedDate)
+                        if hasattr(install_date, 'timeIntervalSince1970'):
+                            # It's an NSDate object, convert directly
+                            out["installdate"] = int(install_date.timeIntervalSince1970())
+                        else:
+                            # It's a string, parse it
+                            time_string = str(install_date).strip()
+                            # Extract timezone (last 5 characters: +0700, -0500, etc.)
+                            tz = time_string[-5:]
+                            date_str = time_string[:-5].strip()
+                            # Remove AM/PM if present and convert to 24-hour format
+                            if " AM" in date_str or " PM" in date_str:
+                                # Parse with AM/PM format
+                                try:
+                                    dt_utc = datetime.strptime(date_str, "%Y-%m-%d %I:%M:%S %p")
+                                except:
+                                    # Try without seconds
+                                    dt_utc = datetime.strptime(date_str, "%Y-%m-%d %I:%M %p")
+                            else:
+                                # Parse 24-hour format
+                                try:
+                                    dt_utc = datetime.strptime(date_str, "%Y-%m-%d %H:%M:%S")
+                                except:
+                                    # Try without seconds
+                                    dt_utc = datetime.strptime(date_str, "%Y-%m-%d %H:%M")
+                            dt = dt_utc.replace(tzinfo=FixedOffset(tz))
+                            utc_naive = dt.replace(tzinfo=None) - dt.utcoffset()
+                            out["installdate"] = int((utc_naive - datetime(1970, 1, 1)).total_seconds())
+                    except Exception as e:
+                        # If date parsing fails, don't include installdate key
+                        # The processor will set it to null if the key doesn't exist
+                        pass
+                elif receipt_entry == "PackageFileName":
+                    out["packagefilename"] = mr_receipt[receipt_entry]
+    except Exception as e:
+        # If receipt file can't be read or parsed, return dict without installdate
+        pass
         
     return out
 
@@ -138,6 +168,44 @@ def get_pref_value(key, domain):
     else:
         return ""
 
+def get_all_prefs(domain='MunkiReport'):
+    """Get all MunkiReport preferences using the same method MR uses.
+    This follows the OS X preference search path:
+    - MCX/configuration profile (managed)
+    - /var/root/Library/Preferences/ByHost/MunkiReport.XXXXXX.plist
+    - /var/root/Library/Preferences/MunkiReport.plist
+    - /Library/Preferences/MunkiReport.plist
+    - .GlobalPreferences defined at various levels
+    """
+    all_prefs = {}
+    all_keys = set()
+    
+    # Collect keys from all preference levels to ensure we get everything
+    # Check different user/host combinations
+    key_combinations = [
+        (kCFPreferencesAnyUser, kCFPreferencesAnyHost),
+        (kCFPreferencesAnyUser, kCFPreferencesCurrentHost),
+        (kCFPreferencesCurrentUser, kCFPreferencesAnyHost),
+        (kCFPreferencesCurrentUser, kCFPreferencesCurrentHost),
+    ]
+    
+    for user, host in key_combinations:
+        keys = CFPreferencesCopyKeyList(domain, user, host)
+        if keys is not None:
+            all_keys.update(keys)
+    
+    # For each key, get the value using CFPreferencesCopyAppValue
+    # This follows the same priority order that MR uses
+    for key in all_keys:
+        value = CFPreferencesCopyAppValue(key, domain)
+        if value is not None:
+            # Convert NSDate to string if needed
+            if isinstance(value, NSDate):
+                value = str(value)
+            all_prefs[key] = value
+    
+    return all_prefs
+
 class FixedOffset(tzinfo):
     """offset_str: Fixed offset in str: e.g. '-0400'"""
     def __init__(self, offset_str):
@@ -157,6 +225,41 @@ class FixedOffset(tzinfo):
     def __repr__(self):
         return 'FixedOffset(%d)' % (self.utcoffset().total_seconds() / 60)
 
+def check_log_for_complete_run(log_path):
+    """Check if log file contains a complete run"""
+    if not os.path.isfile(log_path):
+        return False
+        
+    with open(log_path) as log_file:
+        log_content = log_file.read()
+        # Check for both start and finish markers
+        return "## Starting MunkiReport run" in log_content and "## Finished run" in log_content
+
+def find_most_recent_complete_log():
+    """Find the most recent log file that contains a complete run"""
+    log_base = '/Library/MunkiReport/Logs/MunkiReport.log'
+    
+    # Check current log first
+    if check_log_for_complete_run(log_base):
+        return log_base
+    
+    # Check rotated logs (up to .9) for a complete run
+    for i in range(10):
+        rotated_log = f"{log_base}.{i}"
+        if check_log_for_complete_run(rotated_log):
+            return rotated_log
+    
+    # If no complete run found, return the current log as fallback
+    if os.path.isfile(log_base):
+        return log_base
+    
+    # If current log doesn't exist, try the first rotated log
+    if os.path.isfile(f"{log_base}.0"):
+        return f"{log_base}.0"
+    
+    # No usable logs found
+    return None
+
 def main():
     """Main"""
 
@@ -172,25 +275,20 @@ def main():
         result['python_path'] = str(os.readlink("/usr/local/munkireport/munkireport-python3"))
     else:
         result['python_path'] = "Unknown"
+    
+    # Get all MunkiReport preferences using the same method MR uses
+    all_prefs = get_all_prefs('MunkiReport')
+    # Convert to plist-compatible format (FoundationPlist can handle dict)
+    result['prefs'] = all_prefs
 
     result = result | get_receipt_info()
 
-    # Check if the MunkiReport log exists
-    if os.path.isfile('/Library/MunkiReport/Logs/MunkiReport.log'):
-
-        with open('/Library/MunkiReport/Logs/MunkiReport.log') as mr_log:
-            # Check if we have a complete run log in the main log file
-            if "## Finished run" in mr_log.read():
-                # Process the log
-                get_log(result, '/Library/MunkiReport/Logs/MunkiReport.log')
-
-            elif os.path.isfile('/Library/MunkiReport/Logs/MunkiReport.log.0'):
-                # Process the previous log to get the last complete run
-                get_log(result, '/Library/MunkiReport/Logs/MunkiReport.log.0')
-
-    elif os.path.isfile('/Library/MunkiReport/Logs/MunkiReport.log.0'):
-        # Process the log
-        get_log(result, '/Library/MunkiReport/Logs/MunkiReport.log.0')
+    # Find the most recent log with a complete run
+    log_file = find_most_recent_complete_log()
+    
+    if log_file:
+        # Process the log file
+        get_log(result, log_file)
     
     # Write munkireportinfo cache file
     cachedir = '%s/cache' % os.path.dirname(os.path.realpath(__file__))

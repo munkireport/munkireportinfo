@@ -28,5 +28,6 @@ class Munkireportinfo_model extends Eloquent
       'packagefilename',
       'python_version',
       'python_path',
+      'prefs',
     ];
 }
