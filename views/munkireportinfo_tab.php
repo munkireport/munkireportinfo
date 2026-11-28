@@ -1,20 +1,10 @@
 
-<div id="lister" style="font-size: large; float: right;">
-    <a href="/show/listing/munkireportinfo/mrinfo" title="List">
-        <i class="btn btn-default tab-btn fa fa-list-alt"></i>
-    </a>
-</div>
-<div id="report_btn" style="font-size: large; float: right;">
-    <a href="/show/report/munkireportinfo/munkireportinfo_report" title="Report">
-        <i class="btn btn-default tab-btn fa fa-bar-chart-o"></i>
-    </a>
-</div>
 <div id="prefs_btn" style="font-size: large; float: right; margin-right: 10px;">
     <a href="javascript:void(0);" id="view-prefs-btn" title="View Preferences">
         <i class="btn btn-default tab-btn fa fa-cog"></i>
     </a>
 </div>
-<h2><i class="fa fa-info-circle"></i> <span data-i18n="munkireportinfo.clienttabtitle"></span></h2>
+<h2 data-i18n="munkireportinfo.clienttabtitle"></h2>
 <p class="help-block text-muted" data-i18n="munkireportinfo.previous_run_note"></p>
 <div id="munkireportinfo-content"></div>
 

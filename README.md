@@ -5,7 +5,7 @@ Reports on the status of MunkiReport on the client
 
 Table Schema
 -----
-* version - int - Server Version packed as major.minor.patch (commit/build suffixes ignored)
+* version - int - Version of MunkiReport installed, server version
 * baseurl - varchar(255) - URL of the MunkiReport instance
 * passphrase - varchar(255) - Passphrase used by client
 * reportitems - varchar(1024) - List of installed modules
