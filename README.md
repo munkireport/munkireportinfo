@@ -23,5 +23,6 @@ Table Schema
 * packageversion - varchar(255) - Version of MunkiReport PKG installed on client
 * installdate - big int - When MunkiReport was installed on client
 * packagefilename - varchar(255) - Name of PKG used to install MunkiReport on client
-* python_version - varchar(255) - Version of Python 3 used by MunkiReport
-* python_path - varchar(255) - Path to Python 3 binary
+* python_version - varchar(255) - Python version used by the MunkiReport client
+* python_path - varchar(255) - Path to the Python interpreter used by the MunkiReport client
+* prefs - text - JSON dump of MunkiReport client preferences (Passphrase redacted in UI)

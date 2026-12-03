@@ -17,10 +17,10 @@ class Munkireportinfo_processor extends Processor
         $parser->parse($data, CFPropertyList::FORMAT_XML);
         $plist = $parser->toArray();
 
-        // Convert version to int
+        // Pack major.minor.patch only; ignore commit/build suffixes
+        // e.g. 5.8.2, 5.8.2.4354, and 5.8.2.4354.16 all store as 5.8.2
         if (isset($plist['version'])) {
-            $digits = explode('.', $plist['version']);
-            $digits_commit = array_pop($digits); // Pop off the commit
+            $digits = array_slice(explode('.', $plist['version']), 0, 3);
             $mult = 10000;
             $plist['version'] = 0;
             foreach ($digits as $digit) {
@@ -35,8 +35,8 @@ class Munkireportinfo_processor extends Processor
         }
 
         $infoData = [];
-
-        foreach (array('baseurl', 'passphrase', 'version', 'reportitems', 'start_time', 'end_time', 'log', 'log_warning', 'log_error', 'error_count', 'warning_count', 'upload_size', 'log_size', 'warning_log_size', 'error_log_size', 'packageversion', 'installdate', 'packagefilename', 'python_version', 'python_path') as $item) {
+        
+        foreach (array('baseurl', 'passphrase', 'version', 'reportitems', 'start_time', 'end_time', 'log', 'log_warning', 'log_error', 'error_count', 'warning_count', 'upload_size', 'log_size', 'warning_log_size', 'error_log_size', 'packageversion', 'installdate', 'packagefilename', 'python_version', 'python_path', 'prefs') as $item) {
             if (isset($plist[$item])) {
                 if ($item == 'reportitems'){
 
@@ -45,6 +45,9 @@ class Munkireportinfo_processor extends Processor
                     $modulelistproper = implode(", ",$modulelist);
                     $infoData[$item] = $modulelistproper;
 
+                } elseif ($item == 'prefs') {
+                    // Store prefs as JSON string
+                    $infoData[$item] = json_encode($plist[$item], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
                 } else {    
                     $infoData[$item] = $plist[$item];
                 }

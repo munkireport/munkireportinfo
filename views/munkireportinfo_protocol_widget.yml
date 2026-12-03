@@ -2,6 +2,7 @@ type: button
 widget_id: munkireportinfo-protocol-widget
 api_url: /module/munkireportinfo/get_protocol_stats
 i18n_title: munkireportinfo.protocol
+i18n_tooltip: munkireportinfo.tooltips.protocol
 listing_link: /show/listing/munkireportinfo/mrinfo
 icon: fa-plug
 buttons:

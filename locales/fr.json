@@ -4,5 +4,23 @@
     "passphrase": "Passphrase",
     "reportitems": "Modules installés",
     "reporttitle": "Rapport MunkiReport",
-    "version": "Version"
+    "version": "Version",
+    "start_time": "Début de l’exécution précédente",
+    "end_time": "Fin de l’exécution précédente",
+    "error_count": "Nombre d’erreurs de l’exécution précédente",
+    "warning_count": "Nombre d’avertissements de l’exécution précédente",
+    "log": "Journal de l’exécution précédente",
+    "log_warning": "Avertissements de l’exécution précédente",
+    "log_error": "Erreurs de l’exécution précédente",
+    "upload_size": "Taille d’envoi de l’exécution précédente",
+    "previous_run_note": "Le journal, les horaires, les erreurs, les avertissements et la taille d’envoi proviennent de la dernière exécution terminée—pas du check-in qui vient d’être envoyé.",
+    "tooltips": {
+        "munkireport_versions": "Répartition des versions MunkiReport clients.",
+        "munkireport_pkg_versions": "Répartition des versions du paquet client installé.",
+        "munkireport_errors": "Messages d’erreur des exécutions MunkiReport récentes.",
+        "munkireport_warnings": "Avertissements des exécutions MunkiReport récentes.",
+        "status": "Clients dont la dernière exécution terminée a signalé des erreurs ou avertissements.",
+        "protocol": "Schéma BaseURL de check-in — préférer HTTPS à HTTP.",
+        "previous_run": "Collecté en cours d’exécution, donc toujours l’exécution MunkiReport précédente terminée."
+    }
 }

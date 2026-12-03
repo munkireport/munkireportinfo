@@ -2,15 +2,18 @@ type: button
 widget_id: munkireportinfo-widget
 api_url: /module/munkireportinfo/get_stats/168
 i18n_title: munkireportinfo.status
+i18n_tooltip: munkireportinfo.tooltips.status
 listing_link: /show/listing/munkireportinfo/mrinfo
 icon: fa-clipboard
 buttons:
   - label: error
     i18n_label: error
     class: btn-danger
+    search_component: munkireportinfo_error
   - label: warning
     i18n_label: warning
     class: btn-warning
+    search_component: munkireportinfo_warning
 
 
 

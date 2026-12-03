@@ -4,5 +4,23 @@
     "passphrase": "Passphrase",
     "reportitems": "Installierte Module",
     "reporttitle": "MunkiReport-Report",
-    "version": "Version"
+    "version": "Version",
+    "start_time": "Start des vorherigen Laufs",
+    "end_time": "Ende des vorherigen Laufs",
+    "error_count": "Fehleranzahl des vorherigen Laufs",
+    "warning_count": "Warnungsanzahl des vorherigen Laufs",
+    "log": "Protokoll des vorherigen Laufs",
+    "log_warning": "Warnungen des vorherigen Laufs",
+    "log_error": "Fehler des vorherigen Laufs",
+    "upload_size": "Upload-Größe des vorherigen Laufs",
+    "previous_run_note": "Protokoll, Zeiten, Fehler, Warnungen und Upload-Größe stammen vom letzten abgeschlossenen Lauf—nicht vom gerade hochgeladenen Check-in.",
+    "tooltips": {
+        "munkireport_versions": "Verteilung der Client-MunkiReport-Versionen.",
+        "munkireport_pkg_versions": "Verteilung der installierten Client-Paketversionen.",
+        "munkireport_errors": "Fehlermeldungen aus kürzlich abgeschlossenen MunkiReport-Läufen.",
+        "munkireport_warnings": "Warnungen aus kürzlich abgeschlossenen MunkiReport-Läufen.",
+        "status": "Clients mit Fehlern oder Warnungen im letzten abgeschlossenen Lauf.",
+        "protocol": "Check-in-BaseURL-Schema — HTTPS statt HTTP bevorzugen.",
+        "previous_run": "Wird mitten im Lauf erfasst und zeigt daher immer den vorherigen abgeschlossenen MunkiReport-Lauf."
+    }
 }
