@@ -1,9 +1,5 @@
 
-<div id="prefs_btn" style="font-size: large; float: right; margin-right: 10px;">
-    <a href="javascript:void(0);" id="view-prefs-btn" title="View Preferences">
-        <i class="btn btn-default tab-btn fa fa-cog"></i>
-    </a>
-</div>
+<p class="text-right"><a href="javascript:void(0);" id="view-prefs-btn" class="btn btn-default btn-xs" title="View Preferences"><i class="fa fa-cog"></i> Preferences</a></p>
 <h2 data-i18n="munkireportinfo.clienttabtitle"></h2>
 <p class="help-block text-muted" data-i18n="munkireportinfo.previous_run_note"></p>
 <div id="munkireportinfo-content"></div>
